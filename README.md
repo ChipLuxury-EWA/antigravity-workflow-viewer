@@ -1,6 +1,30 @@
-# Workflow Viewer — Antigravity MCP App Plugin
+<p align="center">
+  <img src="assets/logo.svg" alt="Workflow Viewer Logo" width="112" height="112" />
+</p>
 
-A lightweight, native-feeling **MCP App** plugin for **Google Antigravity Desktop** that visualizes `run_workflow` executions with phase grouping, real token & duration metrics, and an interactive **Office View** flowchart.
+<h1 align="center">Workflow Viewer</h1>
+
+<p align="center">
+  A lightweight, native-feeling <strong>MCP App</strong> plugin for <strong>Google Antigravity Desktop</strong> that visualizes <code>run_workflow</code> executions with phase grouping, real token &amp; duration metrics, and an interactive <strong>Office View</strong> flowchart.
+</p>
+
+---
+
+## Screenshots
+
+### List View
+Collapsible `Serial`, `Pipeline`, and `Parallel` phase cards with per-agent **Tokens**, **Time**, and **Status** columns, plus total `Input / Cache / Output` breakdowns.
+
+<p align="center">
+  <img src="assets/screenshot-list-view.png" alt="Workflow Viewer List View" width="760" />
+</p>
+
+### Office View
+Top-to-bottom workflow flowchart with miniature agent desks, horizontal parallel lanes (with isolated horizontal scrolling and dynamic fan-out / fan-in SVG arrows), unified avatars for parallel agents, decision gate diamonds (`◇`), and floating inspector modals.
+
+<p align="center">
+  <img src="assets/screenshot-office-view.png" alt="Workflow Viewer Office View" width="760" />
+</p>
 
 ## Features
 
