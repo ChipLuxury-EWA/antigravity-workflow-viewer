@@ -1,9 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, platform } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const APP_URI = 'ui://workflow-viewer/app.html';
@@ -497,6 +499,51 @@ server.registerTool(
     return {
       content: [{ type: 'text', text: `Loaded ${runs.length} workflow run(s).` }],
       structuredContent: { runs },
+    };
+  }
+);
+
+function copyToSystemClipboard(text) {
+  const os = platform();
+  const candidates =
+    os === 'darwin'
+      ? [['pbcopy', []]]
+      : os === 'win32'
+      ? [['clip', []]]
+      : [
+          ['wl-copy', []],
+          ['xclip', ['-selection', 'clipboard']],
+          ['xsel', ['--clipboard', '--input']],
+        ];
+
+  for (const [cmd, args] of candidates) {
+    try {
+      const res = spawnSync(cmd, args, { input: text, encoding: 'utf8', timeout: 2000 });
+      if (res.status === 0 && !res.error) return true;
+    } catch {
+      // try next tool
+    }
+  }
+  return false;
+}
+
+server.registerTool(
+  'app_copy_text',
+  {
+    title: 'Copy Text to Clipboard',
+    description: 'Internal app-only tool to copy text to the OS clipboard when iframe clipboard-write is blocked.',
+    inputSchema: {
+      text: z.string(),
+    },
+    _meta: {
+      ui: { visibility: ['app'] },
+    },
+  },
+  async ({ text }) => {
+    const ok = copyToSystemClipboard(text || '');
+    return {
+      content: [{ type: 'text', text: ok ? 'Copied.' : 'Copy failed.' }],
+      structuredContent: { ok },
     };
   }
 );

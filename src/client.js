@@ -26,6 +26,46 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+async function copyText(text) {
+  const val = String(text ?? '');
+  // 1. Standard Clipboard API
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(val);
+      return true;
+    } catch {
+      // Blocked in sandboxed iframe — fall through
+    }
+  }
+  // 2. Legacy execCommand fallback
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (ok) return true;
+  } catch {
+    // fall through
+  }
+  // 3. Guaranteed local MCP server fallback (pbcopy / clip / xclip)
+  try {
+    const res = await app.callServerTool({
+      name: 'app_copy_text',
+      arguments: { text: val },
+    });
+    if (res?.structuredContent?.ok) return true;
+  } catch {
+    // fall through
+  }
+  return false;
+}
+
 function fmtTokens(n) {
   if (n == null || !Number.isFinite(n) || n === 0) return '—';
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
@@ -1029,15 +1069,15 @@ function render() {
 
   document.getElementById('btn-copy-raw')?.addEventListener('click', async () => {
     const btn = document.getElementById('btn-copy-raw');
-    try {
-      await navigator.clipboard.writeText(run.rawText || '');
-      if (btn) btn.textContent = 'Copied!';
-      setTimeout(() => {
-        if (btn) btn.textContent = 'Copy';
-      }, 1400);
-    } catch {
-      if (btn) btn.textContent = 'Failed';
-    }
+    if (!btn) return;
+    const orig = btn.textContent;
+    const ok = await copyText(run.rawText || '');
+    btn.textContent = ok ? 'Copied!' : 'Failed';
+    if (ok) btn.classList.add('cid-copied');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('cid-copied');
+    }, 1400);
   });
 
   document.querySelectorAll('.phase-header').forEach((btn) => {
@@ -1064,17 +1104,13 @@ function render() {
       e.stopPropagation();
       const val = btn.getAttribute('data-copy-cid') || '';
       const origHtml = btn.innerHTML;
-      try {
-        await navigator.clipboard.writeText(val);
-        btn.textContent = 'Copied!';
-        btn.classList.add('cid-copied');
-        setTimeout(() => {
-          btn.innerHTML = origHtml;
-          btn.classList.remove('cid-copied');
-        }, 1200);
-      } catch {
-        btn.textContent = 'Failed';
-      }
+      const ok = await copyText(val);
+      btn.textContent = ok ? 'Copied!' : 'Failed';
+      if (ok) btn.classList.add('cid-copied');
+      setTimeout(() => {
+        btn.innerHTML = origHtml;
+        btn.classList.remove('cid-copied');
+      }, 1200);
     });
   });
 
