@@ -1,0 +1,6 @@
+{
+  "name": "workflow-viewer",
+  "displayName": "Workflow Viewer",
+  "description": "Visual phase & agent viewer for Antigravity run_workflow runs (Serial / Parallel / Pipeline cards, token usage, and Office View).",
+  "logo": "assets/logo.svg"
+}

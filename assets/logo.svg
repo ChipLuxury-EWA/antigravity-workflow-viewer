@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e2430"/>
+      <stop offset="100%" stop-color="#12161f"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="48" y1="18" x2="80" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="100%" stop-color="#d29922"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="20" y1="54" x2="108" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#79c0ff"/>
+      <stop offset="100%" stop-color="#388bfd"/>
+    </linearGradient>
+    <linearGradient id="green" x1="48" y1="88" x2="80" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#56d364"/>
+      <stop offset="100%" stop-color="#2ea043"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded tile container (~10% safe margin) -->
+  <rect x="10" y="10" width="108" height="108" rx="26" fill="url(#bg)" stroke="#384152" stroke-width="4"/>
+
+  <!-- Fan-out connectors (top node -> 3 parallel nodes) -->
+  <path d="M64 38 V46 C64 52 35 50 35 58" stroke="#58a6ff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M64 38 V58" stroke="#58a6ff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M64 38 V46 C64 52 93 50 93 58" stroke="#58a6ff" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Fan-in connectors (3 parallel nodes -> bottom diamond) -->
+  <path d="M35 72 C35 80 64 78 64 84 V90" stroke="#3fb950" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M64 72 V90" stroke="#3fb950" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M93 72 C93 80 64 78 64 84 V90" stroke="#3fb950" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Top start/pipeline node (amber) -->
+  <rect x="46" y="22" width="36" height="18" rx="9" fill="url(#amber)"/>
+
+  <!-- 3 parallel agent nodes (blue) -->
+  <circle cx="35" cy="65" r="10.5" fill="url(#blue)"/>
+  <circle cx="64" cy="65" r="10.5" fill="url(#blue)"/>
+  <circle cx="93" cy="65" r="10.5" fill="url(#blue)"/>
+
+  <!-- Bottom decision diamond gate (emerald) -->
+  <rect x="53.5" y="88.5" width="21" height="21" rx="4.5" transform="rotate(45 64 99)" fill="url(#green)"/>
+</svg>
