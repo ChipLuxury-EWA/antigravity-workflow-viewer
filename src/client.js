@@ -258,15 +258,23 @@ function formatOutputText(raw) {
   return s;
 }
 
-function renderAgentDetailsBody(agent) {
-  const cidHtml = agent.conversationId
-    ? `<div class="cid-row">
-         <span class="cid-label">Conversation ID:</span>
-         <code class="cid-code" title="${esc(agent.conversationId)}">${esc(agent.conversationId)}</code>
-         <button class="btn-copy-inline" data-copy-cid="${esc(agent.conversationId)}" type="button">Copy</button>
-       </div>`
-    : '';
+function shortId(cid) {
+  const s = String(cid || '');
+  return s.length > 6 ? `…${s.slice(-6)}` : s;
+}
 
+function renderCidPill(cid) {
+  if (!cid) return '';
+  return `<button
+    class="btn btn-sm cid-pill"
+    data-copy-cid="${esc(cid)}"
+    data-short-label="ID ${esc(shortId(cid))}"
+    title="Copy Conversation ID: ${esc(cid)}"
+    type="button"
+  >ID <code>${esc(shortId(cid))}</code></button>`;
+}
+
+function renderAgentDetailsBody(agent, options = {}) {
   const promptHtml = agent.inputPrompt
     ? `<div class="io-section">
          <div class="io-label">Input Prompt</div>
@@ -282,7 +290,11 @@ function renderAgentDetailsBody(agent) {
        </div>`
     : '';
 
-  return `${renderTokenBreakdown(agent)}${cidHtml}${promptHtml}${outputHtml}`;
+  const inlineCid = options.showInlineCid && agent.conversationId
+    ? `<div class="cid-inline-wrap">${renderCidPill(agent.conversationId)}</div>`
+    : '';
+
+  return `${renderTokenBreakdown(agent)}${inlineCid}${promptHtml}${outputHtml}`;
 }
 
 function getSelectedRun() {
@@ -319,7 +331,7 @@ function renderListView(run) {
               </div>
               ${
                 aOpen
-                  ? `<div class="agent-detail">${renderAgentDetailsBody(a)}</div>`
+                  ? `<div class="agent-detail">${renderAgentDetailsBody(a, { showInlineCid: true })}</div>`
                   : ''
               }
             </div>
@@ -493,7 +505,10 @@ function renderOfficeView(run) {
               ${statusIcon(selectedAgent.status)}
               <span class="inspector-title">${esc(selectedAgent.role)}</span>
             </div>
-            <button class="btn btn-sm" id="btn-close-inspector">Close</button>
+            <div class="toolbar-actions">
+              ${renderCidPill(selectedAgent.conversationId)}
+              <button class="btn btn-sm" id="btn-close-inspector">Close</button>
+            </div>
           </div>
           ${renderAgentDetailsBody(selectedAgent)}
         </div>
@@ -1036,7 +1051,7 @@ function render() {
 
   document.querySelectorAll('.agent-row').forEach((row) => {
     row.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('.btn-copy-inline, .io-box, .cid-code')) return;
+      if (e.target && e.target.closest && e.target.closest('[data-copy-cid], .io-box')) return;
       const key = row.getAttribute('data-akey');
       if (state.expandedAgents.has(key)) state.expandedAgents.delete(key);
       else state.expandedAgents.add(key);
@@ -1044,15 +1059,18 @@ function render() {
     });
   });
 
-  document.querySelectorAll('.btn-copy-inline').forEach((btn) => {
+  document.querySelectorAll('[data-copy-cid]').forEach((btn) => {
     btn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const val = btn.getAttribute('data-copy-cid') || '';
+      const origHtml = btn.innerHTML;
       try {
         await navigator.clipboard.writeText(val);
         btn.textContent = 'Copied!';
+        btn.classList.add('cid-copied');
         setTimeout(() => {
-          btn.textContent = 'Copy';
+          btn.innerHTML = origHtml;
+          btn.classList.remove('cid-copied');
         }, 1200);
       } catch {
         btn.textContent = 'Failed';

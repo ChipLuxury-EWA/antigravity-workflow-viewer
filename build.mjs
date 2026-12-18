@@ -337,47 +337,29 @@ const html = `<!doctype html>
     color: var(--color-text-secondary, #9a9a9a);
     margin-bottom: 6px;
   }
-  .cid-row {
-    display: flex;
+  .cid-pill {
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    margin-bottom: 10px;
-    padding: 5px 8px;
-    background: var(--color-background-primary, #111317);
-    border: 1px solid var(--color-border-secondary, #262a32);
-    border-radius: 6px;
-    font-size: 11px;
-  }
-  .cid-label {
-    color: var(--color-text-tertiary, #888);
+    gap: 4px;
+    color: var(--color-text-secondary, #a8b0ba);
+    font-size: 10.5px;
+    padding: 3px 8px;
     white-space: nowrap;
-    flex-shrink: 0;
   }
-  .cid-code {
+  .cid-pill code {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 10.5px;
-    color: var(--color-text-secondary, #c9d1d9);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-    flex: 1;
-    user-select: all;
+    color: var(--color-text-primary, #e2e6ea);
   }
-  .btn-copy-inline {
-    background: var(--color-background-secondary, #1f232a);
-    color: var(--color-text-secondary, #c9d1d9);
-    border: 1px solid var(--color-border-primary, #323842);
-    border-radius: 5px;
-    padding: 2px 7px;
-    font-size: 10px;
-    cursor: pointer;
-    flex-shrink: 0;
+  .cid-pill:hover {
+    border-color: var(--color-border-info, #58a6ff);
   }
-  .btn-copy-inline:hover {
-    background: var(--color-background-tertiary, #2b313a);
-    color: var(--color-text-primary, #fff);
+  .cid-copied {
+    color: var(--color-text-success, #56d364);
+    border-color: var(--color-text-success, #3fb950);
+  }
+  .cid-inline-wrap {
+    margin-bottom: 6px;
   }
   .io-section {
     margin-top: 8px;
@@ -757,12 +739,17 @@ const html = `<!doctype html>
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
   }
   .inspector-title {
     font-size: 13px;
     font-weight: 600;
     unicode-bidi: plaintext;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
   .office-hint {
     text-align: center;
