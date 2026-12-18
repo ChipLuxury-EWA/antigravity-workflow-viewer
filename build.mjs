@@ -337,6 +337,82 @@ const html = `<!doctype html>
     color: var(--color-text-secondary, #9a9a9a);
     margin-bottom: 6px;
   }
+  .cid-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    padding: 5px 8px;
+    background: var(--color-background-primary, #111317);
+    border: 1px solid var(--color-border-secondary, #262a32);
+    border-radius: 6px;
+    font-size: 11px;
+  }
+  .cid-label {
+    color: var(--color-text-tertiary, #888);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cid-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--color-text-secondary, #c9d1d9);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+    user-select: all;
+  }
+  .btn-copy-inline {
+    background: var(--color-background-secondary, #1f232a);
+    color: var(--color-text-secondary, #c9d1d9);
+    border: 1px solid var(--color-border-primary, #323842);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-copy-inline:hover {
+    background: var(--color-background-tertiary, #2b313a);
+    color: var(--color-text-primary, #fff);
+  }
+  .io-section {
+    margin-top: 8px;
+  }
+  .io-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-tertiary, #868e96);
+    margin-bottom: 4px;
+  }
+  .io-box {
+    margin: 0;
+    padding: 8px 10px;
+    background: var(--color-background-primary, #111317);
+    border: 1px solid var(--color-border-secondary, #262a32);
+    border-radius: 7px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 150px;
+    overflow: auto;
+    color: var(--color-text-primary, #e2e6ea);
+    unicode-bidi: plaintext;
+    user-select: text;
+  }
+  .io-input {
+    border-left: 2.5px solid #58a6ff;
+  }
+  .io-output {
+    border-left: 2.5px solid #3fb950;
+  }
   .preview-box, .raw-pre {
     margin: 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -653,7 +729,7 @@ const html = `<!doctype html>
   .inspector-modal {
     position: fixed;
     visibility: hidden;
-    width: 420px;
+    width: 460px;
     max-width: calc(100vw - 24px);
     max-height: calc(100vh - 24px);
     overflow-y: auto;

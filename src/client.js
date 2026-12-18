@@ -245,6 +245,46 @@ function renderTokenBreakdown(agent) {
   `;
 }
 
+function formatOutputText(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  if ((s.startsWith('{') && s.endsWith('}')) || (s.startsWith('[') && s.endsWith(']'))) {
+    try {
+      return JSON.stringify(JSON.parse(s), null, 2);
+    } catch {
+      return s;
+    }
+  }
+  return s;
+}
+
+function renderAgentDetailsBody(agent) {
+  const cidHtml = agent.conversationId
+    ? `<div class="cid-row">
+         <span class="cid-label">Conversation ID:</span>
+         <code class="cid-code" title="${esc(agent.conversationId)}">${esc(agent.conversationId)}</code>
+         <button class="btn-copy-inline" data-copy-cid="${esc(agent.conversationId)}" type="button">Copy</button>
+       </div>`
+    : '';
+
+  const promptHtml = agent.inputPrompt
+    ? `<div class="io-section">
+         <div class="io-label">Input Prompt</div>
+         <pre class="io-box io-input">${esc(agent.inputPrompt)}</pre>
+       </div>`
+    : '';
+
+  const outText = formatOutputText(agent.preview);
+  const outputHtml = outText
+    ? `<div class="io-section">
+         <div class="io-label">Output</div>
+         <pre class="io-box io-output">${esc(outText)}</pre>
+       </div>`
+    : '';
+
+  return `${renderTokenBreakdown(agent)}${cidHtml}${promptHtml}${outputHtml}`;
+}
+
 function getSelectedRun() {
   if (!state.runs.length) return null;
   return state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
@@ -279,21 +319,7 @@ function renderListView(run) {
               </div>
               ${
                 aOpen
-                  ? `<div class="agent-detail">
-                      ${renderTokenBreakdown(a)}
-                      ${
-                        a.conversationId
-                          ? `<div class="meta-line"><span>Conversation:</span> <code>${esc(
-                              a.conversationId
-                            )}</code></div>`
-                          : ''
-                      }
-                      ${
-                        a.preview
-                          ? `<pre class="preview-box">${esc(a.preview)}</pre>`
-                          : ''
-                      }
-                    </div>`
+                  ? `<div class="agent-detail">${renderAgentDetailsBody(a)}</div>`
                   : ''
               }
             </div>
@@ -469,19 +495,7 @@ function renderOfficeView(run) {
             </div>
             <button class="btn btn-sm" id="btn-close-inspector">Close</button>
           </div>
-          ${renderTokenBreakdown(selectedAgent)}
-          ${
-            selectedAgent.conversationId
-              ? `<div class="meta-line"><span>Conversation:</span> <code>${esc(
-                  selectedAgent.conversationId
-                )}</code></div>`
-              : ''
-          }
-          ${
-            selectedAgent.preview
-              ? `<pre class="preview-box">${esc(selectedAgent.preview)}</pre>`
-              : ''
-          }
+          ${renderAgentDetailsBody(selectedAgent)}
         </div>
       </div>
     `
@@ -1021,11 +1035,28 @@ function render() {
   });
 
   document.querySelectorAll('.agent-row').forEach((row) => {
-    row.addEventListener('click', () => {
+    row.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.btn-copy-inline, .io-box, .cid-code')) return;
       const key = row.getAttribute('data-akey');
       if (state.expandedAgents.has(key)) state.expandedAgents.delete(key);
       else state.expandedAgents.add(key);
       render();
+    });
+  });
+
+  document.querySelectorAll('.btn-copy-inline').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const val = btn.getAttribute('data-copy-cid') || '';
+      try {
+        await navigator.clipboard.writeText(val);
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1200);
+      } catch {
+        btn.textContent = 'Failed';
+      }
     });
   });
 

@@ -72,6 +72,8 @@ function loadAgentMetrics(conversationId) {
   let outputTokens = 0;
   let steps = 0;
   let model = '';
+  let inputPrompt = '';
+  let finishOutput = '';
   let minTs = Infinity;
   let maxTs = -Infinity;
 
@@ -97,6 +99,24 @@ function loadAgentMetrics(conversationId) {
       if (!model && obj.model) {
         model = friendlyModel(obj.model);
       }
+      if (!inputPrompt && obj.type === 'USER_INPUT' && typeof obj.content === 'string') {
+        const m = obj.content.match(/<USER_REQUEST>\s*([\s\S]*?)\s*<\/USER_REQUEST>/);
+        let txt = (m ? m[1] : obj.content).trim();
+        txt = txt
+          .replace(/\n*When you are done, call the finish tool with your result\.?\s*$/i, '')
+          .trim();
+        inputPrompt = txt.slice(0, 2000);
+      }
+      if (obj.type === 'PLANNER_RESPONSE' && Array.isArray(obj.tool_calls)) {
+        for (const tc of obj.tool_calls) {
+          if (tc?.name === 'finish' && tc?.args?.result != null) {
+            const rawRes = String(tc.args.result);
+            if (!rawRes.includes('<truncated ')) {
+              finishOutput = rawRes.slice(0, 2500);
+            }
+          }
+        }
+      }
       if (typeof obj.input_tokens === 'number') inputTokens += obj.input_tokens;
       if (typeof obj.cache_read_tokens === 'number') cacheReadTokens += obj.cache_read_tokens;
       if (typeof obj.output_tokens === 'number') outputTokens += obj.output_tokens;
@@ -118,6 +138,8 @@ function loadAgentMetrics(conversationId) {
     durationLabel: formatDuration(durationSec),
     model,
     steps,
+    inputPrompt,
+    finishOutput,
   };
 
   metricsCache.set(conversationId, { mtimeMs: st.mtimeMs, size: st.size, data });
@@ -184,7 +206,8 @@ function parseWorkflowText(text, fallbackTitle, mtimeMs, sourceId) {
         role: agentMatch[2].trim(),
         status: agentMatch[3],
         conversationId,
-        preview: agentMatch[5].slice(0, 1200),
+        preview: (metrics?.finishOutput || agentMatch[5] || '').slice(0, 2500),
+        inputPrompt: metrics?.inputPrompt || '',
         inputTokens: metrics?.inputTokens ?? 0,
         cacheReadTokens: metrics?.cacheReadTokens ?? 0,
         outputTokens: metrics?.outputTokens ?? 0,

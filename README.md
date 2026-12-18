@@ -26,6 +26,13 @@ Top-to-bottom workflow flowchart with miniature agent desks, horizontal parallel
   <img src="assets/screenshot-office-view.png" alt="Workflow Viewer Office View" width="760" />
 </p>
 
+### Agent Inspector Modal
+Click any agent's desk in **Office View** (or expand any row in **List View**) to inspect exact token breakdowns (`Total`, `Input`, `Cache Read`, `Output`), model, elapsed time, step count, copyable **Conversation ID**, **Input Prompt**, and pretty-printed **Output**.
+
+<p align="center">
+  <img src="assets/screenshot-agent-inspector.png" alt="Workflow Viewer Agent Inspector Modal" width="760" />
+</p>
+
 ## Features
 
 - **List View:** Clean, collapsible phase cards (`Serial`, `Pipeline`, `Parallel` badges, `done/total` counters) with per-agent **Tokens**, **Time**, and **Status** columns.
